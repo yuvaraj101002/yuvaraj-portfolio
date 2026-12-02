@@ -14,7 +14,8 @@ A premium, dark-themed developer portfolio for **Yuvaraj Palani**, Full Stack De
 | Motion    | [Framer Motion](https://motion.dev)                            |
 | Icons     | [lucide-react](https://lucide.dev), [react-icons](https://react-icons.github.io/react-icons/) |
 | Fonts     | [Geist & Geist Mono](https://vercel.com/font) (Google Fonts)   |
-| Forms     | [Formspree](https://formspree.io) (optional)                   |
+| Backend   | Vercel serverless functions (`api/`), [Mongoose](https://mongoosejs.com), [jose](https://github.com/panva/jose) (JWT) |
+| Database  | [MongoDB Atlas](https://www.mongodb.com/atlas) (free M0 tier)  |
 
 ## Getting started
 
@@ -32,6 +33,11 @@ npm run lint      # lint with oxlint
 
 ```
 .
+├── api/                  # Vercel serverless functions (contact, login, logout, me, submissions)
+├── server/               # shared backend code: MongoDB connection, model, auth
+├── scripts/
+│   └── hash-password.js  # prints ADMIN_PASSWORD_HASH and JWT_SECRET
+├── vercel.json           # serves the app at /admin
 ├── index.html            # SEO meta, Open Graph, JSON-LD, fonts
 ├── public/
 │   ├── favicon.svg       # "YP" monogram
@@ -40,11 +46,13 @@ npm run lint      # lint with oxlint
 │   ├── resume.pdf        # placeholder, replace with your resume
 │   └── robots.txt
 └── src/
+    ├── admin/            # /admin page: login + submissions table (separate chunk)
     ├── components/       # reusable UI (Navbar, Footer, cards, timeline, form…)
     ├── sections/         # page sections (Hero, About, Experience, Skills, Contact…)
     ├── data/             # all editable content lives here
     ├── hooks/            # custom React hooks
     ├── App.jsx
+    ├── Root.jsx          # picks the portfolio or the admin page
     ├── main.jsx
     └── index.css         # Tailwind import + design tokens (@theme)
 ```
@@ -85,18 +93,41 @@ In `src/data/projects.js`, import a screenshot from `src/assets/` and set it as 
 
 `public/og-image.png` (1200×630) is used for link previews on LinkedIn, X, Slack and other platforms. Edit `public/og-image.svg` and export it to PNG at 1200×630, or drop in your own image. After deploying, uncomment the `canonical` and `og:url` tags in `index.html` and set them to your live URL. Some platforms need absolute image URLs, so you may also want to change `og:image` to `https://your-domain.com/og-image.png`.
 
-### Contact form (Formspree)
+### Contact form and admin page
 
-1. Create a free form at [formspree.io](https://formspree.io) and copy its ID (the part after `/f/` in the endpoint).
-2. Copy `.env.example` to `.env` and set the ID:
+Contact form messages are saved to MongoDB by `api/contact.js`. You read them at **`/admin`**, behind a login that only you have.
 
-   ```bash
-   VITE_FORMSPREE_ID=your_form_id
-   ```
+**One-time setup**
 
-3. Restart the dev server. On your hosting provider, add the same `VITE_FORMSPREE_ID` environment variable before building.
+1. **Create the database.** Sign up at [MongoDB Atlas](https://www.mongodb.com/atlas), create a free **M0** cluster, then:
+   - *Database Access*: add a database user with a password.
+   - *Network Access*: add `0.0.0.0/0` (Vercel functions do not have fixed IP addresses).
+   - *Connect > Drivers*: copy the connection string and put a database name before the `?`, e.g. `mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/portfolio?retryWrites=true&w=majority`.
+2. **Create your admin login.** Run `npm run hash-password`, type a password (12+ characters), and copy the two lines it prints.
+3. **Set the environment variables.** Copy `.env.example` to `.env` and fill in all four values. Add the same four in Vercel under *Project > Settings > Environment Variables*, then redeploy.
 
-Until the ID is set, the form shows a notice and offers an email fallback. `.env` and `.env.local` are git-ignored.
+| Variable              | What it is                                      |
+| --------------------- | ----------------------------------------------- |
+| `MONGODB_URI`         | Atlas connection string                         |
+| `ADMIN_USERNAME`      | Your admin username                             |
+| `ADMIN_PASSWORD_HASH` | From `npm run hash-password`                    |
+| `JWT_SECRET`          | From `npm run hash-password` (signs the session) |
+
+`npm run dev` serves the API locally too (see `vite.config.js`), so the form and `/admin` work at `http://localhost:5173` once `.env` is filled in. To change your password, run `npm run hash-password` again and replace both values; this also signs out existing sessions.
+
+**API**
+
+| Endpoint                      | Access | Purpose                                         |
+| ----------------------------- | ------ | ----------------------------------------------- |
+| `POST /api/contact`           | Public | Save a submission (validated, honeypot spam filter) |
+| `POST /api/login`             | Public | Sign in; 5 failed attempts lock that IP for 15 minutes |
+| `POST /api/logout`            | Admin  | Sign out                                        |
+| `GET /api/me`                 | Admin  | Check the session                               |
+| `GET /api/submissions?page=N` | Admin  | List submissions, newest first (25 per page)    |
+| `PATCH /api/submissions?id=…` | Admin  | `{ "read": true/false }`                        |
+| `DELETE /api/submissions?id=…`| Admin  | Delete a submission                             |
+
+The session is a signed JWT in an `HttpOnly`, `SameSite=Strict` cookie that lasts 7 days. Shared server code is in `server/`.
 
 ### Colors and fonts
 
@@ -104,18 +135,13 @@ Design tokens (colors, fonts, radii) are defined in the `@theme` block in `src/i
 
 ## Deployment
 
-This is a static single-page app, so any static host works.
-
-**Vercel**: import the repository. The Vite preset is detected automatically.
-**Netlify**: create a new site from the repository.
+The site deploys to **Vercel**: import the repository and the Vite preset is detected automatically. Files in `api/` become serverless functions, and `vercel.json` serves the app at `/admin`.
 
 | Setting          | Value                       |
 | ---------------- | --------------------------- |
 | Build command    | `npm run build`             |
 | Output directory | `dist`                      |
-| Env variable     | `VITE_FORMSPREE_ID` (optional) |
-
-No redirect rules are needed: the site is a single page with in-page section links.
+| Env variables    | `MONGODB_URI`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET` |
 
 After deploying, update the commented `canonical`/`og:url` tags in `index.html` and the `Sitemap` line in `public/robots.txt` with your domain.
 

@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertCircle, CheckCircle2, Info, Loader2, Mail, Send } from 'lucide-react'
-import { contact, socials } from '../data/profile'
+import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react'
+import { socials } from '../data/profile'
 import { EASE } from './motion'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -55,7 +55,6 @@ export default function ContactForm() {
   const [status, setStatus] = useState('idle')
   const [serverError, setServerError] = useState('')
 
-  const configured = Boolean(contact.formspreeId)
   const submitting = status === 'submitting'
   const id = (name) => `${uid}-${name}`
 
@@ -87,20 +86,15 @@ export default function ContactForm() {
       return
     }
 
-    // No Formspree ID configured: never pretend to send — hand off to the mail client.
-    if (!configured) {
-      window.location.href = buildMailto(values)
-      return
-    }
-
     setStatus('submitting')
     setServerError('')
 
     try {
-      const response = await fetch(`https://formspree.io/f/${contact.formspreeId}`, {
+      const gotcha = formRef.current?.elements.namedItem('_gotcha')?.value ?? ''
+      const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new FormData(formRef.current),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...values, _gotcha: gotcha }),
       })
 
       if (response.ok) {
@@ -115,15 +109,12 @@ export default function ContactForm() {
       let message = ''
       try {
         const data = await response.json()
-        if (Array.isArray(data?.errors) && data.errors.length) {
-          message = data.errors.map((e) => e.message).filter(Boolean).join(' ')
-        } else if (typeof data?.error === 'string') {
-          message = data.error
-        }
+        if (data?.fields && typeof data.fields === 'object') setErrors(data.fields)
+        if (typeof data?.error === 'string') message = data.error
       } catch {
         // response had no JSON body
       }
-      setServerError(message || `The form service responded with an error (${response.status}).`)
+      setServerError(message || `The server responded with an error (${response.status}).`)
       setStatus('error')
     } catch {
       setServerError('Network error — your message could not be sent. Check your connection and try again.')
@@ -175,20 +166,6 @@ export default function ContactForm() {
       aria-label="Contact form"
       className="relative flex min-w-0 flex-col gap-4"
     >
-      {!configured ? (
-        <div
-          role="note"
-          className="flex items-start gap-3 rounded-xl border border-amber-300/25 bg-amber-300/[0.06] px-4 py-3 text-sm leading-relaxed text-amber-100/90"
-        >
-          <Info className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden="true" />
-          <p>
-            Contact form not configured yet — set <code className="font-mono text-[13px]">VITE_FORMSPREE_ID</code> in{' '}
-            <code className="font-mono text-[13px]">.env</code>. Submitting will open your email app with your message
-            prefilled.
-          </p>
-        </div>
-      ) : null}
-
       {/* Honeypot — hidden from people and assistive tech; bots tend to fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={id('gotcha')}>Leave this field empty</label>
@@ -228,11 +205,9 @@ export default function ContactForm() {
         />,
       )}
 
-      <input type="hidden" name="_subject" value={values.subject ? `Portfolio: ${values.subject}` : 'Portfolio contact'} />
-
       <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[13px] text-fg-subtle">
-          {configured ? 'All fields are required.' : 'Opens your default email app.'}
+          All fields are required.
         </p>
         <button
           type="submit"
@@ -244,15 +219,10 @@ export default function ContactForm() {
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               Sending…
             </>
-          ) : configured ? (
+          ) : (
             <>
               Send message
               <Send className="size-4" aria-hidden="true" />
-            </>
-          ) : (
-            <>
-              Send via email
-              <Mail className="size-4" aria-hidden="true" />
             </>
           )}
         </button>

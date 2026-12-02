@@ -40,13 +40,7 @@ export const contact = {
   heading: "Have a project in mind? Let's connect.",
   description:
     "I'm always interested in discussing new opportunities, interesting projects, and challenging technical problems.",
-  /**
-   * Form submissions are sent to Formspree (https://formspree.io).
-   * 1. Create a free form at formspree.io and copy its ID (e.g. "xayzabcd").
-   * 2. Put it in a .env file at the project root:  VITE_FORMSPREE_ID=xayzabcd
-   * Until it is set, the form shows a notice and offers an email fallback.
-   */
-  formspreeId: import.meta.env.VITE_FORMSPREE_ID || '',
+  // Form submissions are saved to MongoDB by api/contact.js. Read them at /admin.
 }
 
 export const navLinks = [
