@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: uncomment and set your live domain once deployed
+# Sitemap: https://your-domain.com/sitemap.xml

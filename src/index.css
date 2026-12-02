@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens
+   Usage: bg-ink-950, text-fg-muted, border-line, text-accent, etc.
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Surfaces (dark navy → almost black) */
+  --color-ink-950: #070a14; /* page background */
+  --color-ink-900: #0a0e1b; /* raised section bg */
+  --color-ink-850: #0b0f1d; /* code / screenshot bg */
+  --color-ink-800: #0d1222; /* cards */
+  --color-ink-700: #1a2140; /* placeholders */
+
+  /* Text */
+  --color-fg: #e6e8f0;
+  --color-fg-strong: #ffffff;
+  --color-fg-muted: #a9b1c6; /* body copy, passes 4.5:1 on ink-950 */
+  --color-fg-subtle: #8d96ae; /* labels, passes 4.5:1 on ink-950 */
+
+  /* Accents */
+  --color-accent: #6366f1; /* indigo */
+  --color-accent-soft: #818cf8;
+  --color-accent-tint: #c7ccff;
+  --color-violet: #a78bfa;
+  --color-electric: #60a5fa;
+
+  /* Hairlines */
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+
+  --radius-card: 20px;
+  --radius-panel: 28px;
+
+  --animate-float: float 14s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(0, -24px, 0) scale(1.04);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px; /* sticky navbar offset */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ink-950 font-sans text-fg antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Shared layout container */
+  .container-page {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-6;
+  }
+
+  /* Section vertical rhythm + top hairline */
+  .section {
+    @apply border-t border-line py-20 sm:py-24 lg:py-28;
+  }
+
+  /* Subtle glass card — use sparingly */
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-ink-800/60;
+  }
+
+  /* Gradient headline text */
+  .text-gradient {
+    background: linear-gradient(90deg, #a5b4fc, var(--color-accent) 45%, var(--color-electric));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Small mono eyebrow label above headings */
+  .eyebrow {
+    @apply font-mono text-xs tracking-[0.14em] text-accent-soft uppercase;
+  }
+
+  /* Tech pill */
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-[10px] border border-line bg-white/[0.03] px-3.5 py-2 text-sm text-[#d5dae6];
+  }
+}

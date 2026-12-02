@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow1" cx="0.85" cy="0.1" r="0.6">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.05" cy="1" r="0.55">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="text" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="0.5" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#070a14"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow1)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
+  <rect x="24" y="24" width="1152" height="582" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <g transform="translate(96 108)">
+    <rect width="72" height="72" rx="18" fill="url(#brand)"/>
+    <text x="36" y="47" text-anchor="middle" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff">YP</text>
+  </g>
+
+  <text x="96" y="318" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="-3" fill="#f8fafc">Yuvaraj Palani</text>
+  <text x="96" y="392" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="600" letter-spacing="-1" fill="url(#text)">Full Stack Developer</text>
+  <rect x="96" y="436" width="96" height="4" rx="2" fill="url(#brand)"/>
+  <text x="96" y="508" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="28" font-weight="500" fill="#94a3b8">React.js · Node.js · PostgreSQL · MongoDB · Azure</text>
+</svg>
